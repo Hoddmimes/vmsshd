@@ -1,0 +1,29 @@
+        .TITLE  SETUSER  Swap current process username (kernel mode)
+        .IDENT  /V0.1/
+;
+; VMSSH_SET_USERNAME(newname, oldname)
+;   Called via SYS$CMKRNL.  newname: address of 12-byte blank-padded name.
+;   oldname: address of 12-byte buffer receiving the previous name (may be 0).
+;   Updates CTL$T_USERNAME (P1) and JIB$T_USERNAME, which $CREPRC
+;   copies into a new process.  Used so LOGINOUT (PRC$M_NOPASSWORD)
+;   logs in the authenticated user.  OpenVMS VAX V7.1 has no $PERSONA.
+;
+        .LIBRARY /SYS$LIBRARY:LIB.MLB/
+        $PCBDEF
+        $JIBDEF
+
+        .PSECT  VMSSH_CODE,EXE,NOWRT,PIC,SHR,LONG
+
+        .ENTRY  VMSSH_SET_USERNAME,^M<R2,R3,R4,R5,R6,R7>
+        MOVL    4(AP),R6                ; new name
+        MOVL    8(AP),R7                ; old name buffer or 0
+        BEQL    10$
+        MOVC3   #12,G^CTL$T_USERNAME,(R7)
+10$:    MOVL    G^CTL$GL_PCB,R0
+        MOVL    PCB$L_JIB(R0),R0
+        MOVC3   #12,(R6),JIB$T_USERNAME(R0)
+        MOVC3   #12,(R6),G^CTL$T_USERNAME
+        MOVL    #1,R0                   ; SS$_NORMAL
+        RET
+
+        .END

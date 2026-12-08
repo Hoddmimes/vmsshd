@@ -1,0 +1,40 @@
+! VMSSHD.CONFIG - VMSSH server configuration
+!   SYS$SYSDEVICE:[VMSSH]VMSSHD.CONFIG
+!   (logical name VMSSHD_CONFIG overrides the location)
+!
+! Read when each connection starts, so changes apply to new connections
+! without a restart.  Format: KEYWORD = value, one per line.  "!" starts a
+! comment.  Keywords and YES/NO are case-insensitive.  Unknown keywords
+! are reported in the log and the server refuses connections until fixed.
+!
+! TCP port.  MultiNet listens on it; @SYS$SYSDEVICE:[VMSSH]VMSSHD_INSTALL
+! puts this value into the MultiNet service definition (no privilege is
+! needed by VMSSHD itself).  Changing it needs a re-install.
+PORT = 22
+!
+! File in each user's login directory (UAF default device and directory)
+! listing their SSH public keys, one "type base64 [comment]" per line.
+! It must be owned by the user and not writable by GROUP or WORLD.
+AUTHORIZED_KEYS = SSH_AUTHORIZED_KEYS.TXT
+!
+! Password logins (checked against the UAF): YES (default) or NO = only
+! authorized SSH keys.  Expired or pre-expired passwords never allow an
+! SSH key login.
+!PASSWORD_AUTHENTICATION = NO
+!
+! Users who may not log in over SSH, one line per user (up to 50).
+!DISABLE_USER = SYSTEM
+!DISABLE_USER = FIELD
+!
+! Concurrent SSH sessions on this node (1-16, default 8).
+!MAX_SESSIONS = 8
+!
+! Time a client may take to log in, as a VMS delta time
+! (default 0 00:02:00; 0 = no limit).
+!LOGIN_TIMEOUT = 0 00:02:00
+!
+! LOGIN.COM: every SSH login runs SYLOGIN.COM and the user's LOGIN.COM
+! through LOGINOUT - interactive sessions in mode INTERACTIVE, commands
+! ("ssh host command") in mode OTHER.  To keep command output clean, end
+! LOGIN.COM early for non-interactive logins:
+!   $ IF F$MODE() .NES. "INTERACTIVE" THEN EXIT

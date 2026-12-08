@@ -1,0 +1,12 @@
+# build outputs
+*.o
+*.obj
+*.exe
+*.olb
+*.lis
+*.out
+# VMS BACKUP savesets
+*.bck
+*.BCK
+# local host settings
+*.env

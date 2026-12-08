@@ -1,0 +1,51 @@
+        .TITLE  MULACC  VMSSH multiply-accumulate with EMUL
+        .IDENT  /V1.0/
+;
+; carry = VMSSH_MULACC(t, v, s, n)          (C: mulacc(), src/mulacc.h)
+;
+;   t[0..n-1] += s * v[0..n-1]     unsigned 32-bit words, little-endian
+;   returns (R0) the word carried out of t[n-1]
+;
+; This one routine carries all public-key and Poly1305 arithmetic
+; (25519 field multiply, Montgomery multiply for RSA and P-384).  The
+; portable C version in src/mulacc.c is the reference.
+;
+; EMUL multiplies SIGNED longwords.  For unsigned a, b:
+;   a*b = EMUL(a,b) + 2^32 * ((a<0 ? b : 0) + (b<0 ? a : 0))   (mod 2^64)
+; The two corrections are made with masks (ASHL #-31 gives all ones for
+; a negative longword), never with branches on the data: the routine is
+; constant time, as needed when s or v is secret (signing, key exchange).
+;
+; Registers:  R2 t   R3 v   R4 s   R5 count   R6 carry
+;             R7 v[j]   R8 scratch   R9 ~(s<0 mask)   R0/R1 product
+;
+        .PSECT  VMSSH_CODE,EXE,NOWRT,PIC,SHR,LONG
+
+        .ENTRY  VMSSH_MULACC,^M<R2,R3,R4,R5,R6,R7,R8,R9>
+        MOVL    4(AP),R2                ; t
+        MOVL    8(AP),R3                ; v
+        MOVL    12(AP),R4               ; s
+        MOVL    16(AP),R5               ; n
+        CLRL    R6                      ; carry = 0
+        ASHL    #-31,R4,R9              ; R9 = s<0 ? -1 : 0
+        MCOML   R9,R9                   ; R9 = s<0 ? 0 : -1  (bits to clear)
+        TSTL    R5
+        BLEQ    90$
+10$:    MOVL    (R3)+,R7                ; v[j]
+        EMUL    R4,R7,#0,R0             ; R1:R0 = s * v[j], signed
+        BICL3   R9,R7,R8                ; R8 = s<0 ? v[j] : 0
+        ADDL2   R8,R1
+        ASHL    #-31,R7,R8              ; R8 = v[j]<0 ? -1 : 0
+        MCOML   R8,R8
+        BICL3   R8,R4,R8                ; R8 = v[j]<0 ? s : 0
+        ADDL2   R8,R1                   ; R1:R0 = s * v[j], unsigned
+        ADDL2   R6,R0                   ; + carry in
+        ADWC    #0,R1
+        ADDL2   R0,(R2)+                ; t[j] += low word
+        ADWC    #0,R1
+        MOVL    R1,R6                   ; carry out
+        SOBGTR  R5,10$
+90$:    MOVL    R6,R0
+        RET
+
+        .END

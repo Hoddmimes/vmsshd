@@ -23,7 +23,7 @@ AUTHORIZED_KEYS = SSH_AUTHORIZED_KEYS.TXT
 !PASSWORD_AUTHENTICATION = NO
 !
 ! Users who may not log in over SSH, one line per user (up to 50).
-!DISABLE_USER = SYSTEM
+DISABLE_USER = SYSTEM
 !DISABLE_USER = FIELD
 !
 ! Concurrent SSH sessions on this node (1-16, default 8).

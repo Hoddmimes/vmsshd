@@ -126,7 +126,7 @@ until it is fixed.
 | `PORT` | 22 | TCP port (needs RESTART) |
 | `AUTHORIZED_KEYS` | `SSH_AUTHORIZED_KEYS.TXT` | key file in each user's login directory |
 | `PASSWORD_AUTHENTICATION` | YES | NO = only authorized keys |
-| `DISABLE_USER` | | user refused (one line each, up to 50) |
+| `DISABLE_USER` | SYSTEM | user refused (one line each, up to 50) |
 | `MAX_SESSIONS` | 8 | concurrent connections (1-16) |
 | `LOGIN_TIMEOUT` | `0 00:02:00` | delta time to complete the login, `0` = none |
 
